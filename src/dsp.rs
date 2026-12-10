@@ -29,7 +29,13 @@ pub struct NoiseGate {
 }
 
 impl NoiseGate {
-    pub fn new(threshold_db: f32, hysteresis_db: f32, attack_ms: f32, release_ms: f32, sample_rate: f32) -> Self {
+    pub fn new(
+        threshold_db: f32,
+        hysteresis_db: f32,
+        attack_ms: f32,
+        release_ms: f32,
+        sample_rate: f32,
+    ) -> Self {
         let coef = |ms: f32| 1.0 - (-1.0 / (ms.max(0.1) * 0.001 * sample_rate)).exp();
         Self {
             open_db: threshold_db,
@@ -53,7 +59,11 @@ impl NoiseGate {
                 self.is_open = true;
             }
             let target = if self.is_open { 1.0 } else { 0.0 };
-            let coef = if target > self.gain { self.attack_coef } else { self.release_coef };
+            let coef = if target > self.gain {
+                self.attack_coef
+            } else {
+                self.release_coef
+            };
             self.gain += (target - self.gain) * coef;
             *s *= self.gain;
         }

@@ -12,7 +12,10 @@ pub struct Levels {
 /// Measure a block. Returns very low values for silence or an empty block.
 pub fn measure(block: &[f32]) -> Levels {
     if block.is_empty() {
-        return Levels { peak_db: -180.0, rms_db: -180.0 };
+        return Levels {
+            peak_db: -180.0,
+            rms_db: -180.0,
+        };
     }
     let mut peak = 0.0_f32;
     let mut sum_sq = 0.0_f32;
@@ -21,7 +24,10 @@ pub fn measure(block: &[f32]) -> Levels {
         sum_sq += s * s;
     }
     let rms = (sum_sq / block.len() as f32).sqrt();
-    Levels { peak_db: linear_to_db(peak), rms_db: linear_to_db(rms) }
+    Levels {
+        peak_db: linear_to_db(peak),
+        rms_db: linear_to_db(rms),
+    }
 }
 
 #[cfg(test)]

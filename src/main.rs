@@ -2,7 +2,10 @@ mod dsp;
 mod meter;
 
 fn main() {
-    println!("mic-tuner {}: placeholder (planning skeleton)", env!("CARGO_PKG_VERSION"));
+    println!(
+        "mic-tuner {}: placeholder (planning skeleton)",
+        env!("CARGO_PKG_VERSION")
+    );
 
     // Tiny demo of the DSP building blocks.
     let mut block = [0.1_f32; 4];
