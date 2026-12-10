@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "name": "Podcast",
+  "description": "Voz encorpada e consistente para gravação.",
+  "input_gain_db": 8.0,
+  "noise_gate": { "enabled": true, "threshold_db": -55.0, "attack_ms": 8.0, "release_ms": 250.0, "hysteresis_db": 5.0 },
+  "noise_suppression": { "enabled": true, "engine": "rnnoise", "strength": 0.5 },
+  "eq": [
+    { "type": "highpass", "freq_hz": 70.0, "q": 0.707 },
+    { "type": "lowshelf", "freq_hz": 150.0, "gain_db": 2.0, "q": 0.707 },
+    { "type": "peaking", "freq_hz": 250.0, "gain_db": -2.0, "q": 1.2 },
+    { "type": "peaking", "freq_hz": 4000.0, "gain_db": 2.5, "q": 0.9 },
+    { "type": "highshelf", "freq_hz": 10000.0, "gain_db": 1.5, "q": 0.707 }
+  ],
+  "compressor": { "enabled": true, "threshold_db": -20.0, "ratio": 4.0, "attack_ms": 15.0, "release_ms": 200.0, "makeup_db": 4.0 },
+  "limiter": { "enabled": true, "ceiling_db": -1.5 }
+}

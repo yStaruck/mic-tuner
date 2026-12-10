@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "name": "Voz clara",
+  "description": "Chamadas e reuniões: voz limpa e inteligível.",
+  "input_gain_db": 6.0,
+  "noise_gate": { "enabled": true, "threshold_db": -50.0, "attack_ms": 5.0, "release_ms": 150.0, "hysteresis_db": 4.0 },
+  "noise_suppression": { "enabled": true, "engine": "rnnoise", "strength": 0.8 },
+  "eq": [
+    { "type": "highpass", "freq_hz": 90.0, "q": 0.707 },
+    { "type": "peaking", "freq_hz": 300.0, "gain_db": -2.5, "q": 1.0 },
+    { "type": "peaking", "freq_hz": 3500.0, "gain_db": 3.0, "q": 1.0 }
+  ],
+  "compressor": { "enabled": true, "threshold_db": -22.0, "ratio": 3.0, "attack_ms": 10.0, "release_ms": 120.0, "makeup_db": 3.0 },
+  "limiter": { "enabled": true, "ceiling_db": -1.0 }
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "name": "Jogo noturno",
+  "description": "Fala baixa sem acordar a casa, teclado mecânico e ventilador suprimidos.",
+  "input_gain_db": 12.0,
+  "noise_gate": { "enabled": true, "threshold_db": -45.0, "attack_ms": 4.0, "release_ms": 100.0, "hysteresis_db": 6.0 },
+  "noise_suppression": { "enabled": true, "engine": "rnnoise", "strength": 1.0 },
+  "eq": [
+    { "type": "highpass", "freq_hz": 120.0, "q": 0.707 },
+    { "type": "peaking", "freq_hz": 2800.0, "gain_db": 3.5, "q": 1.0 },
+    { "type": "highshelf", "freq_hz": 8000.0, "gain_db": -2.0, "q": 0.707 }
+  ],
+  "compressor": { "enabled": true, "threshold_db": -28.0, "ratio": 6.0, "attack_ms": 5.0, "release_ms": 100.0, "makeup_db": 8.0 },
+  "limiter": { "enabled": true, "ceiling_db": -2.0 }
+}
