@@ -10,6 +10,20 @@ pub fn linear_to_db(x: f32) -> f32 {
     20.0 * x.max(1e-9).log10()
 }
 
+/// Lowest input gain the app allows, in dB.
+pub const MIN_GAIN_DB: f32 = -20.0;
+/// Highest input gain the app allows, in dB.
+pub const MAX_GAIN_DB: f32 = 40.0;
+
+/// Keep a user-provided gain inside the safe range
+/// [`MIN_GAIN_DB`, `MAX_GAIN_DB`]. `NaN` becomes 0 dB (no change).
+pub fn clamp_gain_db(gain_db: f32) -> f32 {
+    if gain_db.is_nan() {
+        return 0.0;
+    }
+    gain_db.clamp(MIN_GAIN_DB, MAX_GAIN_DB)
+}
+
 /// Apply gain (in dB) to a block of samples in place.
 pub fn apply_gain(block: &mut [f32], gain_db: f32) {
     let g = db_to_linear(gain_db);
@@ -138,6 +152,15 @@ mod tests {
         let mut b = [0.5, -0.5];
         apply_gain(&mut b, 0.0);
         assert_eq!(b, [0.5, -0.5]);
+    }
+
+    #[test]
+    fn clamp_keeps_values_in_range() {
+        assert_eq!(clamp_gain_db(-50.0), MIN_GAIN_DB);
+        assert_eq!(clamp_gain_db(100.0), MAX_GAIN_DB);
+        assert_eq!(clamp_gain_db(12.5), 12.5);
+        assert_eq!(clamp_gain_db(f32::NAN), 0.0);
+        assert_eq!(clamp_gain_db(f32::INFINITY), MAX_GAIN_DB);
     }
 
     #[test]
