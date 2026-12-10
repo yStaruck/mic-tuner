@@ -1,3 +1,4 @@
+#![allow(dead_code)] // Used by tests now; the audio pipeline (M1) will call these.
 //! Basic DSP building blocks. Real-time safe: no allocation, no locks.
 
 /// Convert decibels to a linear amplitude factor.

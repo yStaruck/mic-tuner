@@ -1,3 +1,4 @@
+#![allow(dead_code)] // Used by tests now; the audio pipeline (M1) will call these.
 //! Biquad filters (RBJ "Audio EQ Cookbook" formulas).
 //! Real-time safe: no allocation, no locks.
 
