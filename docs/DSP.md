@@ -1,0 +1,73 @@
+# DSP explicado de forma simples
+
+Cada etapa recebe um bloco de amostras e devolve outro bloco. A ordem importa.
+
+## 1. Ganho (gain)
+
+Multiplica o sinal. Medido em **dB**: +6 dB dobra a amplitude, -6 dB reduz pela metade.
+
+```
+linear = 10^(dB / 20)
+```
+
+Use para o microfone chegar a um nível bom (picos perto de -12 dBFS), antes do resto.
+
+## 2. Noise gate
+
+Um "portão" que fecha quando o som está baixo demais (você não está falando) e abre quando você fala.
+
+- **Limiar (threshold)**: nível em dB abaixo do qual o portão fecha.
+- **Ataque**: quanto tempo leva para abrir (curto, ~5 ms, para não cortar o começo das palavras).
+- **Liberação (release)**: quanto tempo leva para fechar (~100-200 ms, para não picotar o fim).
+- **Histerese**: abre num limiar e fecha um pouco abaixo, evitando abrir/fechar sem parar.
+
+## 3. Supressão de ruído (RNNoise)
+
+Uma pequena rede neural treinada para separar voz de ruído (teclado, ventilador, ar-condicionado). Trabalha em quadros de 480 amostras a 48 kHz. Parâmetro útil: **intensidade** (mistura entre sinal original e limpo).
+
+Dica: usar antes do gate deixa o gate mais estável, pois o ruído já foi reduzido.
+
+## 4. Equalizador (EQ)
+
+Ajusta o volume por faixa de frequência usando filtros **biquad**:
+
+| Filtro | Para que serve |
+|--------|----------------|
+| High-pass (80-100 Hz) | Remove rumble, vento e vibração de mesa |
+| Low shelf | Aumenta/reduz graves de forma suave |
+| Peaking (parametrico) | Realça ou corta uma faixa (ex.: -3 dB em 300 Hz tira o som de "caixa") |
+| High shelf | Dá brilho ou suaviza chiado |
+
+Voz típica: realce de presença em 3-5 kHz e corte leve em 200-400 Hz.
+
+## 5. Compressor
+
+Reduz a diferença entre sons fortes e fracos, deixando a voz mais constante.
+
+- **Limiar**: a partir de quantos dB começa a comprimir.
+- **Razão (ratio)**: 4:1 significa que 4 dB acima do limiar viram 1 dB.
+- **Ataque/Liberação**: velocidade de resposta.
+- **Make-up gain**: recupera o volume perdido ao comprimir.
+
+## 6. Limitador
+
+Um compressor extremo (razão infinita) como rede de segurança: nada passa de um teto, por exemplo -1 dBFS. Evita distorção e sustos em gritos.
+
+## 7. Medidor
+
+- **Pico**: maior valor absoluto no bloco. Mostra risco de estourar.
+- **RMS**: média de energia. Mais próximo do que o ouvido percebe.
+- Exibir em **dBFS** (0 dBFS é o máximo digital).
+
+## Ordem recomendada
+
+```
+Ganho -> Gate -> RNNoise -> EQ -> Compressor -> Limitador
+```
+
+Ganho primeiro para alimentar bem as etapas seguintes; limitador por último para proteger a saída.
+
+## Para saber mais
+
+- RNNoise: <https://jmvalin.ca/demo/rnnoise/>
+- Cookbook de biquads (Robert Bristow-Johnson), referência clássica para coeficientes de EQ.
