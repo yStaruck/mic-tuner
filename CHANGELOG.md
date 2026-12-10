@@ -9,3 +9,6 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 - Presets de exemplo: `voz-clara`, `podcast`, `jogo-noturno`.
 - Esqueleto Rust com ganho, noise gate e medidor de pico/RMS, com testes.
 - CI com `cargo fmt --check`, `cargo check`, `cargo test` e validação dos presets.
+- `GainSmoother`: rampa de ganho de ~10 ms, sem estalos ao mudar o volume.
+- `clamp_gain_db`: limita o ganho entre -20 e +40 dB.
+- Filtro passa-altas (`Biquad::high_pass`) para cortar ronco e zumbido grave.

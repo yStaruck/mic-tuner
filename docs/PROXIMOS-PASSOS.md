@@ -2,10 +2,10 @@
 
 Uma tarefa por dia, cada uma vira um commit pequeno. Use o Copilot/Claude Code, revise o diff e rode `cargo fmt --check && cargo check && cargo test`.
 
-1. **Rampa de ganho**: `GainSmoother` em `dsp.rs` que interpola o ganho ao longo de ~10 ms, com teste.
-2. **Limitar faixa do ganho**: função `clamp_gain_db` (-20 a +40 dB) com testes.
+1. ✅ **Rampa de ganho**: `GainSmoother` em `dsp.rs` que interpola o ganho ao longo de ~10 ms, com teste.
+2. ✅ **Limitar faixa do ganho**: função `clamp_gain_db` (-20 a +40 dB) com testes.
 3. **Gate: modo "olhar à frente"**: documentar a ideia em `docs/DSP.md` e adicionar teste de que o começo da fala não é cortado.
-4. **Biquad high-pass**: struct `Biquad` com coeficientes do cookbook (RBJ) e teste de resposta (atenua DC).
+4. ✅ **Biquad high-pass**: struct `Biquad` com coeficientes do cookbook (RBJ) e teste de resposta (atenua DC).
 5. **Biquad peaking**: método `Biquad::peaking(freq, gain_db, q, sample_rate)` com teste de ganho no centro.
 6. **Biquad shelves**: `lowshelf` e `highshelf` com testes.
 7. **Cadeia de EQ**: `EqChain` que aplica uma lista de biquads em ordem.
