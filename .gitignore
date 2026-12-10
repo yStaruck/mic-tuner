@@ -1,0 +1,32 @@
+# Rust
+/target/
+**/*.rs.bk
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# Audio test material (can be large)
+*.wav
+*.flac
+*.mp3
+*.ogg
+!presets/**
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Build artifacts
+*.msi
+*.exe
+*.pdb
+/dist/
