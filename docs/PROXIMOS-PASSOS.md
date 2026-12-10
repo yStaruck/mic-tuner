@@ -1,24 +1,52 @@
 # Próximos passos
 
-Uma tarefa por dia, cada uma vira um commit pequeno. Use o Copilot/Claude Code, revise o diff e rode `cargo fmt --check && cargo check && cargo test`.
+Uma tarefa por dia, cada uma vira **um commit pequeno com teste**. O ID entre colchetes aponta para `docs/PLANO-V1.md`.
+Antes de commitar: `cargo fmt --check && cargo clippy --workspace -- -D warnings && cargo test --workspace`.
 
-1. **Rampa de ganho**: `GainSmoother` em `dsp.rs` que interpola o ganho ao longo de ~10 ms, com teste.
-2. **Limitar faixa do ganho**: função `clamp_gain_db` (-20 a +40 dB) com testes.
-3. **Gate: modo "olhar à frente"**: documentar a ideia em `docs/DSP.md` e adicionar teste de que o começo da fala não é cortado.
-4. **Biquad high-pass**: struct `Biquad` com coeficientes do cookbook (RBJ) e teste de resposta (atenua DC).
-5. **Biquad peaking**: método `Biquad::peaking(freq, gain_db, q, sample_rate)` com teste de ganho no centro.
-6. **Biquad shelves**: `lowshelf` e `highshelf` com testes.
-7. **Cadeia de EQ**: `EqChain` que aplica uma lista de biquads em ordem.
-8. **Compressor, parte 1**: detector de envelope (RMS ou pico) com ataque/release e teste com degrau.
-9. **Compressor, parte 2**: curva de ganho (limiar, razão) e make-up; testar 4:1.
-10. **Limitador**: teto fixo (ex.: -1 dBFS) com teste de que nenhum pico passa do teto.
-11. **Parser de preset**: adicionar `serde`/`serde_json` e `src/preset.rs` com `struct Preset` lendo `presets/voz-clara.json`.
-12. **Validação de preset**: rejeitar valores fora de faixa (ex.: `strength` fora de 0..1) com erros claros.
-13. **Teste que carrega todos os presets**: `cargo test` falha se algum arquivo em `presets/` for inválido.
-14. **Subcomando CLI `presets`**: listar nome e descrição dos presets encontrados.
-15. **Gerador de sinais de teste**: `src/testsig.rs` (seno, ruído branco determinístico, degrau) usado nos testes.
-16. **Listar dispositivos (cpal)**: subcomando `devices` que lista entradas e saídas (primeira dependência real).
-17. **Passthrough**: capturar do microfone padrão e enviar à saída padrão, medindo o pico no terminal.
-18. **Medidor no terminal**: barra ASCII em dBFS atualizada ~20 vezes por segundo.
-19. **Documentar VB-Cable**: `docs/CONFIGURACAO-WINDOWS.md` com passos para usar o microfone tratado no Discord e no OBS.
-20. **Badge de CI no README** e link para o roadmap.
+## Feitas
+
+1. ✅ **Rampa de ganho**: `GainSmoother` (~10 ms), com teste.
+2. ✅ **Limitar faixa do ganho**: `clamp_gain_db` (-20 a +40 dB), com testes.
+4. ✅ **Biquad high-pass**: coeficientes RBJ, com testes.
+
+> A tarefa 3 antiga (gate "olhar à frente") virou a 32. As antigas 5-14 (EQ, compressor, presets) estão no M3 do plano.
+
+## Fila
+
+### M0: Fundação
+5. **Salvar o plano e mesclar a PR #1** [M0.1]: merge commit (sem squash).
+6. **Alinhar docs** [M0.2]: cpal só usa modo compartilhado; ordem RNNoise → Gate; latência realista; ROADMAP aponta para o plano.
+
+### M1: Passthrough + ganho + medidores
+7. **Workspace** [M1.01]: `crates/core` (lib) + `crates/cli` (bin) com `git mv`; remover `allow(dead_code)`.
+8. **CI no Windows** [M1.02]: job `windows-latest` + clippy `-D warnings`; badge no README.
+9. **Sinais de teste** [M1.03]: `testsig.rs` (seno, ruído xorshift, degrau, impulso, `goertzel_db`).
+10. **Parâmetros atômicos** [M1.04]: `AtomicF32` + `EngineParams`; teste entre 2 threads.
+11. **MeterBus** [M1.05]: pico com `fetch_max` nos bits, RMS, `take()`.
+12. **Limitador** [M1.06]: seno +12 dB não passa do teto.
+13. **VoiceChain v1** [M1.07]: Ganho → Limitador; `set_target_db` só quando mudar.
+14. **Teste de zero alocação** [M1.08]: `tests/no_alloc.rs` com alocador contador.
+15. **Listar dispositivos** [M1.09]: entra o `cpal`; `mic-tuner-cli devices`.
+16. **Detectar VB-Cable** [M1.10]: `find_virtual_cable` pura; teste com nomes falsos.
+17. **Conversões** [M1.11]: entrelaçado ↔ mono, i16/u16 ↔ f32.
+18. **Ring com deriva** [M1.12]: teste 48000 vs 48010 Hz.
+19. **Passthrough cru** [M1.13]: captura → ring → saída; `run --input --output`.
+20. **Cadeia no callback** [M1.14]: buffer pré-alocado; `--gain`.
+21. **Medidor ASCII** [M1.15]: 20 Hz, entrada/saída, xruns.
+22. **Comandos em tempo real** [M1.16]: stdin `g 6`, `b`, `q`.
+23. **Render WAV** [M1.17]: `render in.wav out.wav --gain` com `hound`.
+24. **Checar 48 kHz** [M1.18]: erro claro em pt-BR.
+25. **Guia do Windows** [M1.19]: `docs/CONFIGURACAO-WINDOWS.md`.
+26. **Fechar o M1** [M1.20]: medir latência, CHANGELOG, tag `v0.1.0`.
+
+### M2: Supressão de ruído
+27. **Framer 480** [M2.01]: atraso exato de 480 com blocos de 1/100/480/1000.
+28. **Denoiser** [M2.02]: `nnnoiseless`; ruído branco cai ≥ 10 dB.
+29. **Intensidade alinhada** [M2.03]: intensidade 0 = entrada atrasada.
+30. **Atraso interno do RNNoise** [M2.04]: medir e documentar.
+31. **VAD no medidor** [M2.05].
+32. **Gate com envelope + hold** [M2.06]: 100 Hz a -30 dBFS sem modulação; ataque ≤ 5 ms.
+33. **Cadeia v2** [M2.07]: Ganho → Framer → RNNoise → Gate → Limitador; no_alloc verde.
+34. **Controle na CLI** [M2.08]: `--denoise 0.8`, stdin `n 0.5`, VAD no medidor.
+
+Depois da 34: seguir o M2 e o M3 do plano.
