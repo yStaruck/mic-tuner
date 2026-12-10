@@ -25,7 +25,7 @@ Um "portão" que fecha quando o som está baixo demais (você não está falando
 
 Uma pequena rede neural treinada para separar voz de ruído (teclado, ventilador, ar-condicionado). Trabalha em quadros de 480 amostras a 48 kHz. Parâmetro útil: **intensidade** (mistura entre sinal original e limpo).
 
-Dica: usar antes do gate deixa o gate mais estável, pois o ruído já foi reduzido.
+Vem **antes do gate**: com o ruído já reduzido, o gate fica mais estável. O RNNoise espera amostras na escala ±32768 (não ±1.0) e acrescenta 10 ms (um quadro).
 
 ## 4. Equalizador (EQ)
 
@@ -62,7 +62,7 @@ Um compressor extremo (razão infinita) como rede de segurança: nada passa de u
 ## Ordem recomendada
 
 ```
-Ganho -> Gate -> RNNoise -> EQ -> Compressor -> Limitador
+Ganho -> RNNoise -> Gate -> EQ -> Compressor -> Limitador
 ```
 
 Ganho primeiro para alimentar bem as etapas seguintes; limitador por último para proteger a saída.

@@ -2,7 +2,7 @@
 
 Fundação de um **aplicativo para Windows que ajusta a entrada de áudio (microfone)** em tempo real, com baixa latência e baixo consumo.
 
-> Status: planejamento. Contém documentação, presets de exemplo e um esqueleto Rust mínimo com DSP básico.
+> Status: em desenvolvimento (M1). O plano completo está em [docs/PLANO-V1.md](docs/PLANO-V1.md) e a fila diária em [docs/PROXIMOS-PASSOS.md](docs/PROXIMOS-PASSOS.md).
 
 ## Recursos planejados
 
@@ -13,12 +13,15 @@ Fundação de um **aplicativo para Windows que ajusta a entrada de áudio (micro
 - **Compressor** (e limitador de segurança)
 - **Presets** em JSON (`voz-clara`, `podcast`, `jogo-noturno`)
 - **Medidor em tempo real** (pico/RMS)
-- **Baixa latência** com WASAPI (modo compartilhado e exclusivo)
+- **Estúdio**: ouvir a própria voz (monitor) enquanto ajusta
+- **Modificador de voz** (tom, robô, rádio)
+- **Soundpad**: tocar MP3/WAV na entrada do microfone com atalho
+- **Baixa latência** com WASAPI em modo compartilhado (meta de 30 a 45 ms ponta a ponta)
 
 ## Como funciona (resumo)
 
 ```
-Microfone -> WASAPI (cpal) -> Ganho -> Gate -> RNNoise -> EQ -> Compressor -> Limitador -> Saída virtual
+Microfone -> WASAPI (cpal) -> Ganho -> RNNoise -> Gate -> EQ -> Compressor -> Limitador -> Saída virtual
 ```
 
 A saída precisa de um dispositivo de áudio virtual (por exemplo, VB-Cable) para que outros apps (Discord, OBS) usem o microfone tratado. Veja `docs/ARQUITETURA.md`.

@@ -1,56 +1,20 @@
 # Roadmap
 
-## M0: Fundação (atual)
+> O plano detalhado (M0 a M6, com critérios de pronto) está em [docs/PLANO-V1.md](docs/PLANO-V1.md). A fila diária fica em [docs/PROXIMOS-PASSOS.md](docs/PROXIMOS-PASSOS.md). Este arquivo é só o resumo.
 
-- [x] Documentação (arquitetura, DSP, stack)
-- [x] Presets de exemplo
-- [x] Esqueleto Rust com ganho e gate básicos
-- [ ] CI com `cargo fmt --check` e `cargo check`
+## M0: Fundação ✅
 
-## M1: Captura e saída
+- [x] Documentação, presets de exemplo e esqueleto Rust
+- [x] Rampa de ganho, faixa de ganho e biquad high-pass com testes
+- [x] Plano v1 e docs alinhados
 
-- [ ] Listar dispositivos de entrada e saída (cpal)
-- [ ] Capturar do microfone e reproduzir na saída (passthrough)
-- [ ] Medir latência real e anotar em `docs/`
+## M1: Passthrough + ganho + medidores (CLI) → v0.1.0
+## M2: Supressão de ruído (RNNoise + gate novo) → v0.2.0
+## M3: Estúdio (EQ, compressor, presets, janela Tauri com monitor)
+## M4: Soundpad (MP3/WAV na entrada, atalhos globais)
+## M5: Modificador de voz
+## M6: Instalador e guia do usuário → v1.0.0
 
-## M2: DSP básico
+## Depois da v1
 
-- [ ] Ganho com rampa suave
-- [ ] Noise gate com ataque, release e histerese
-- [ ] Medidor de pico/RMS em dBFS
-- [ ] Testes unitários com sinais sintéticos
-
-## M3: Ruído e EQ
-
-- [ ] Integração com `nnnoiseless` (quadros de 480 amostras)
-- [ ] Equalizador com biquads (high-pass, shelf, peaking)
-- [ ] Controle de intensidade da supressão
-
-## M4: Dinâmica
-
-- [ ] Compressor com make-up gain
-- [ ] Limitador de segurança
-
-## M5: Presets
-
-- [ ] Carregar e validar presets JSON
-- [ ] Aplicar preset com transição suave
-- [ ] Salvar presets do usuário
-
-## M6: Interface (Tauri)
-
-- [ ] Janela com medidor em tempo real
-- [ ] Controles por etapa e seleção de dispositivos
-- [ ] Ícone na bandeja e início automático opcional
-
-## M7: Distribuição
-
-- [ ] Instalador assinado
-- [ ] Guia de configuração com dispositivo virtual
-- [ ] Documentação de usuário em pt-BR
-
-## Ideias futuras
-
-- Modo exclusivo WASAPI
-- APO para efeito em todo o sistema
-- Detecção automática de ruído para ajuste do gate
+DeepFilterNet, WASAPI exclusivo, AGC, ducking, LUFS, APO para todo o sistema.
