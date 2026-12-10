@@ -8,14 +8,12 @@ Antes de commitar: `cargo fmt --check && cargo clippy --workspace -- -D warnings
 1. ✅ **Rampa de ganho**: `GainSmoother` (~10 ms), com teste.
 2. ✅ **Limitar faixa do ganho**: `clamp_gain_db` (-20 a +40 dB), com testes.
 4. ✅ **Biquad high-pass**: coeficientes RBJ, com testes.
+5. ✅ **Plano salvo e PR #1 mesclada** [M0.1].
+6. ✅ **Docs alinhados** [M0.2]: modo compartilhado, ordem RNNoise → Gate, latência realista, ROADMAP aponta para o plano.
 
 > A tarefa 3 antiga (gate "olhar à frente") virou a 32. As antigas 5-14 (EQ, compressor, presets) estão no M3 do plano.
 
 ## Fila
-
-### M0: Fundação
-5. **Salvar o plano e mesclar a PR #1** [M0.1]: merge commit (sem squash).
-6. **Alinhar docs** [M0.2]: cpal só usa modo compartilhado; ordem RNNoise → Gate; latência realista; ROADMAP aponta para o plano.
 
 ### M1: Passthrough + ganho + medidores
 7. **Workspace** [M1.01]: `crates/core` (lib) + `crates/cli` (bin) com `git mv`; remover `allow(dead_code)`.

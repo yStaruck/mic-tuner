@@ -7,7 +7,7 @@
 | Peça | Escolha | Motivo |
 |------|---------|--------|
 | Linguagem | Rust | Sem GC: latência previsível no callback de áudio, segurança de memória |
-| Áudio | `cpal` | Acesso a WASAPI (compartilhado e exclusivo), multiplataforma, leve |
+| Áudio | `cpal` | Acesso a WASAPI (modo compartilhado), multiplataforma, leve |
 | Supressão de ruído | `nnnoiseless` | Port em Rust puro do RNNoise: sem dependência de C, fácil de compilar |
 | DSP | Código próprio (biquads, compressor) | Pequeno e controlável; evita crates grandes |
 | Presets | `serde` + `serde_json` | Formato simples e versionável |

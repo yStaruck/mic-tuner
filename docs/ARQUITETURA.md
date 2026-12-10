@@ -7,9 +7,9 @@ flowchart LR
     MIC[Microfone] --> CAP[Captura WASAPI<br/>cpal]
     CAP --> RB1[(Ring buffer<br/>sem locks)]
     RB1 --> G[Ganho]
-    G --> NG[Noise gate]
-    NG --> NS[RNNoise<br/>nnnoiseless]
-    NS --> EQ[Equalizador<br/>biquads]
+    G --> NS[RNNoise<br/>nnnoiseless]
+    NS --> NG[Noise gate]
+    NG --> EQ[Equalizador<br/>biquads]
     EQ --> C[Compressor]
     C --> L[Limitador]
     L --> OUT[Saída WASAPI<br/>dispositivo virtual]
@@ -40,7 +40,7 @@ Regra de ouro: **o callback de áudio nunca espera por nada**. Isso evita estalo
 
 ## Latência
 
-Meta total (captura + processamento + saída): **abaixo de 20 ms** em modo compartilhado, ~10 ms em exclusivo.
+O `cpal` usa só o modo **compartilhado** do WASAPI (modo exclusivo exigiria o crate `wasapi`, depois da v1). Metas realistas, ponta a ponta: **M1 ≤ 30 ms**, **M2 ≤ 40 ms** (com RNNoise), **monitor ≤ 45 ms**. Detalhes em `docs/PLANO-V1.md`.
 
 - Buffer de 128 a 256 frames a 48 kHz (2,7 a 5,3 ms).
 - RNNoise trabalha em quadros de **480 amostras** (10 ms a 48 kHz): acrescenta ~10 ms.
