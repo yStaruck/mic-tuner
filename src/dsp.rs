@@ -18,6 +18,60 @@ pub fn apply_gain(block: &mut [f32], gain_db: f32) {
     }
 }
 
+/// Smoothly ramps the gain toward a target, so changing the gain
+/// while audio is running does not cause clicks.
+///
+/// The gain moves in a straight line (in linear amplitude) and reaches
+/// the target after `ramp_ms` milliseconds.
+pub struct GainSmoother {
+    current: f32,
+    target: f32,
+    step: f32,
+    ramp_samples: u32,
+    remaining: u32,
+}
+
+impl GainSmoother {
+    /// Create a smoother that starts at `initial_db`.
+    pub fn new(initial_db: f32, ramp_ms: f32, sample_rate: f32) -> Self {
+        let g = db_to_linear(initial_db);
+        let ramp_samples = (ramp_ms.max(0.0) * 0.001 * sample_rate).round().max(1.0) as u32;
+        Self {
+            current: g,
+            target: g,
+            step: 0.0,
+            ramp_samples,
+            remaining: 0,
+        }
+    }
+
+    /// Set a new target gain in dB. The ramp restarts from the current value.
+    pub fn set_target_db(&mut self, gain_db: f32) {
+        self.target = db_to_linear(gain_db);
+        self.remaining = self.ramp_samples;
+        self.step = (self.target - self.current) / self.ramp_samples as f32;
+    }
+
+    /// Current linear gain.
+    pub fn current(&self) -> f32 {
+        self.current
+    }
+
+    /// Apply the (ramping) gain to a block in place.
+    pub fn process(&mut self, block: &mut [f32]) {
+        for s in block.iter_mut() {
+            if self.remaining > 0 {
+                self.current += self.step;
+                self.remaining -= 1;
+                if self.remaining == 0 {
+                    self.current = self.target;
+                }
+            }
+            *s *= self.current;
+        }
+    }
+}
+
 /// Simple noise gate with hysteresis and one-pole smoothing.
 pub struct NoiseGate {
     open_db: f32,
@@ -84,6 +138,31 @@ mod tests {
         let mut b = [0.5, -0.5];
         apply_gain(&mut b, 0.0);
         assert_eq!(b, [0.5, -0.5]);
+    }
+
+    #[test]
+    fn smoother_reaches_target_after_ramp() {
+        // 10 ms at 48 kHz = 480 samples.
+        let mut sm = GainSmoother::new(0.0, 10.0, 48_000.0);
+        sm.set_target_db(-6.0206); // half amplitude
+        let mut block = vec![1.0_f32; 480];
+        sm.process(&mut block);
+        assert!((sm.current() - 0.5).abs() < 1e-4);
+        assert!((block[479] - 0.5).abs() < 1e-4);
+    }
+
+    #[test]
+    fn smoother_has_no_jumps() {
+        let mut sm = GainSmoother::new(0.0, 10.0, 48_000.0);
+        sm.set_target_db(-40.0);
+        let mut block = vec![1.0_f32; 600];
+        sm.process(&mut block);
+        // Each step is tiny: no click.
+        let max_jump = block
+            .windows(2)
+            .map(|w| (w[1] - w[0]).abs())
+            .fold(0.0_f32, f32::max);
+        assert!(max_jump < 0.01, "max jump {max_jump}");
     }
 
     #[test]
