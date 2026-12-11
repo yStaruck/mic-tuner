@@ -1,0 +1,10 @@
+[package]
+name = "mic-tuner-core"
+description = "Pure DSP building blocks for mic-tuner (no I/O, no devices)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]

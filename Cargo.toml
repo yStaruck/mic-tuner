@@ -1,15 +1,13 @@
-[package]
-name = "mic-tuner"
+[workspace]
+resolver = "2"
+members = ["crates/core", "crates/cli"]
+
+[workspace.package]
 version = "0.0.1"
 edition = "2021"
-description = "Windows microphone tuning app (planning skeleton)"
 license = "MIT"
 repository = "https://github.com/yStaruck/mic-tuner"
 publish = false
-
-[dependencies]
-# Intentionally empty: add crates only when a milestone needs them.
-# Planned: cpal, nnnoiseless, serde, serde_json, tauri.
 
 [profile.release]
 opt-level = 3

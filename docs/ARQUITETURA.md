@@ -58,14 +58,19 @@ O `cpal` usa só o modo **compartilhado** do WASAPI (modo exclusivo exigiria o c
 - RNNoise é leve (uma pequena rede GRU), cabe em poucos pontos percentuais de um núcleo.
 - UI com WebView2 do sistema (Tauri); medidor sem animações pesadas.
 
-## Estrutura de código planejada
+## Estrutura de código
 
 ```
-src/
-├── main.rs      # ponto de entrada
-├── dsp.rs       # ganho, gate (e depois EQ, compressor)
-├── meter.rs     # pico e RMS
-├── preset.rs    # carregar/validar presets (futuro)
-├── audio.rs     # captura/saída com cpal (futuro)
-└── denoise.rs   # integração nnnoiseless (futuro)
+Cargo.toml                 # workspace
+crates/
+├── core/                  # mic-tuner-core: DSP puro, sem I/O (testável em qualquer SO)
+│   └── src/
+│       ├── lib.rs
+│       ├── dsp.rs         # ganho, GainSmoother, NoiseGate
+│       ├── biquad.rs      # filtros (passa-altas; depois EQ)
+│       └── meter.rs       # pico e RMS
+└── cli/                   # mic-tuner-cli: linha de comando
+    └── src/main.rs
 ```
+
+Planejado: `crates/engine` (cpal, threads, ring buffers) no M1 e `app/` (Tauri) no M3. Veja `docs/PLANO-V1.md`.

@@ -3,5 +3,12 @@
 version = 4
 
 [[package]]
-name = "mic-tuner"
+name = "mic-tuner-cli"
+version = "0.0.1"
+dependencies = [
+ "mic-tuner-core",
+]
+
+[[package]]
+name = "mic-tuner-core"
 version = "0.0.1"
