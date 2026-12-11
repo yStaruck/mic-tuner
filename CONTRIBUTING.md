@@ -18,8 +18,8 @@ Obrigado pelo interesse! Este projeto é mantido em ritmo tranquilo; mudanças p
 
 ```bash
 cargo fmt --check
-cargo check
-cargo test
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
 for f in presets/*.json; do python3 -m json.tool "$f" > /dev/null; done
 ```
 

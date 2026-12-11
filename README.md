@@ -37,13 +37,13 @@ A saída precisa de um dispositivo de áudio virtual (por exemplo, VB-Cable) par
 | [presets/](presets) | Presets de exemplo em JSON |
 | [docs/PROXIMOS-PASSOS.md](docs/PROXIMOS-PASSOS.md) | Tarefas pequenas, uma por dia |
 
-## Rodando o esqueleto
+## Rodando
 
 ```bash
-cargo run
-cargo test
+cargo run -p mic-tuner-cli
+cargo test --workspace
 cargo fmt --check
-cargo check
+cargo clippy --workspace --all-targets -- -D warnings
 ```
 
 ## Licença
