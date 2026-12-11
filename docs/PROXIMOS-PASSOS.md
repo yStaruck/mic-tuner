@@ -14,13 +14,13 @@ Antes de commitar: `cargo fmt --check && cargo clippy --workspace -- -D warnings
 8. ✅ **CI no Windows** [M1.02]: matriz Windows + Linux com clippy `-D warnings`; selo no README.
 9. ✅ **Sinais de teste** [M1.03]: `testsig.rs` com seno, ruído xorshift, degrau, impulso e `goertzel_db`.
 10. ✅ **Parâmetros atômicos** [M1.04]: `AtomicF32` + `EngineParams` (ganho, teto, bypass); teste entre 2 threads.
+11. ✅ **MeterBus** [M1.05]: `meter_bus.rs` sem trava; pico com `fetch_max` nos bits, RMS acumulado, `take()` zera; teste entre 2 threads.
 
 > A tarefa 3 antiga (gate "olhar à frente") virou a 32. As antigas 5-14 (EQ, compressor, presets) estão no M3 do plano.
 
 ## Fila
 
 ### M1: Passthrough + ganho + medidores
-11. **MeterBus** [M1.05]: pico com `fetch_max` nos bits, RMS, `take()`.
 12. **Limitador** [M1.06]: seno +12 dB não passa do teto.
 13. **VoiceChain v1** [M1.07]: Ganho → Limitador; `set_target_db` só quando mudar.
 14. **Teste de zero alocação** [M1.08]: `tests/no_alloc.rs` com alocador contador.
