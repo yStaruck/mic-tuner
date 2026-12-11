@@ -12,13 +12,13 @@ Antes de commitar: `cargo fmt --check && cargo clippy --workspace -- -D warnings
 6. ✅ **Docs alinhados** [M0.2]: modo compartilhado, ordem RNNoise → Gate, latência realista, ROADMAP aponta para o plano.
 7. ✅ **Workspace** [M1.01]: `crates/core` (lib) + `crates/cli` (bin); sem `allow(dead_code)`.
 8. ✅ **CI no Windows** [M1.02]: matriz Windows + Linux com clippy `-D warnings`; selo no README.
+9. ✅ **Sinais de teste** [M1.03]: `testsig.rs` com seno, ruído xorshift, degrau, impulso e `goertzel_db`.
 
 > A tarefa 3 antiga (gate "olhar à frente") virou a 32. As antigas 5-14 (EQ, compressor, presets) estão no M3 do plano.
 
 ## Fila
 
 ### M1: Passthrough + ganho + medidores
-9. **Sinais de teste** [M1.03]: `testsig.rs` (seno, ruído xorshift, degrau, impulso, `goertzel_db`).
 10. **Parâmetros atômicos** [M1.04]: `AtomicF32` + `EngineParams`; teste entre 2 threads.
 11. **MeterBus** [M1.05]: pico com `fetch_max` nos bits, RMS, `take()`.
 12. **Limitador** [M1.06]: seno +12 dB não passa do teto.
