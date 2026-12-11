@@ -8,13 +8,13 @@ soundpad com atalhos globais e modificador de voz. Saída para outros apps via V
 - Plano completo (marcos M0–M6, threads, latência, presets v2, CI, licenças): `docs/PLANO-V1.md`
 - Fila de tarefas diárias (uma por commit): `docs/PROXIMOS-PASSOS.md`
 - Arquitetura e DSP explicados: `docs/ARQUITETURA.md`, `docs/DSP.md`, `docs/STACK.md`
-- Código atual: workspace com `crates/core` (DSP puro: `dsp.rs` com ganho, GainSmoother, clamp, NoiseGate; `biquad.rs` com passa-altas; `meter.rs`; `testsig.rs` com sinais de teste e Goertzel) e `crates/cli` (`main.rs`)
+- Código atual: workspace com `crates/core` (DSP puro: `dsp.rs` com ganho, GainSmoother, clamp, NoiseGate; `biquad.rs` com passa-altas; `meter.rs`; `testsig.rs` com sinais de teste e Goertzel; `params.rs` com `AtomicF32` e `EngineParams`) e `crates/cli` (`main.rs`)
 - Presets de exemplo: `presets/*.json`
 
 ## Estado (10/12/2026)
-- `main` com M0 concluído e M1 em andamento: tarefas 1–9 feitas (workspace, CI Windows + Linux, `testsig`). 18 testes passando.
+- `main` com M0 concluído e M1 em andamento: tarefas 1–10 feitas (workspace, CI Windows + Linux, `testsig`, `params`). 22 testes passando.
 - Fluxo: uma branch e um PR por tarefa, mesclado com *merge commit* (nunca squash) depois do CI verde.
-- Próxima: **tarefa 10** (`AtomicF32` + `EngineParams`, M1.04). Veja `docs/PROXIMOS-PASSOS.md`.
+- Próxima: **tarefa 11** (`MeterBus`, M1.05). Veja `docs/PROXIMOS-PASSOS.md`.
 
 ## Regras
 - O dono não é desenvolvedor experiente: responder em PT-BR, curto e simples.

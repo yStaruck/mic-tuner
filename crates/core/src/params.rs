@@ -1,0 +1,162 @@
+//! Live parameters shared between the UI thread and the audio thread.
+//!
+//! The UI writes, the audio callback reads, and nobody waits: every value is
+//! a single atomic, so there are no locks and no allocation on the audio side.
+
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+
+use crate::dsp::clamp_gain_db;
+
+/// An `f32` that can be shared between threads without a lock
+/// (stored as its bit pattern in an `AtomicU32`).
+#[derive(Debug)]
+pub struct AtomicF32 {
+    bits: AtomicU32,
+}
+
+impl AtomicF32 {
+    pub fn new(value: f32) -> Self {
+        Self {
+            bits: AtomicU32::new(value.to_bits()),
+        }
+    }
+
+    /// Read the latest value. `Relaxed` is enough: each parameter stands alone.
+    pub fn load(&self) -> f32 {
+        f32::from_bits(self.bits.load(Ordering::Relaxed))
+    }
+
+    pub fn store(&self, value: f32) {
+        self.bits.store(value.to_bits(), Ordering::Relaxed);
+    }
+}
+
+impl Default for AtomicF32 {
+    fn default() -> Self {
+        Self::new(0.0)
+    }
+}
+
+/// Default output ceiling for the safety limiter, in dBFS.
+pub const DEFAULT_CEILING_DB: f32 = -1.0;
+
+/// Everything the audio engine reads on every block. Share it with `Arc<EngineParams>`.
+#[derive(Debug)]
+pub struct EngineParams {
+    gain_db: AtomicF32,
+    ceiling_db: AtomicF32,
+    bypass: AtomicBool,
+}
+
+impl Default for EngineParams {
+    fn default() -> Self {
+        Self {
+            gain_db: AtomicF32::new(0.0),
+            ceiling_db: AtomicF32::new(DEFAULT_CEILING_DB),
+            bypass: AtomicBool::new(false),
+        }
+    }
+}
+
+impl EngineParams {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Input gain in dB, always inside the safe range (-20 to +40 dB).
+    pub fn gain_db(&self) -> f32 {
+        self.gain_db.load()
+    }
+
+    /// Set the input gain. Out-of-range or NaN values are clamped, never stored raw.
+    pub fn set_gain_db(&self, db: f32) {
+        self.gain_db.store(clamp_gain_db(db));
+    }
+
+    /// Limiter ceiling in dBFS (between -24 and 0).
+    pub fn ceiling_db(&self) -> f32 {
+        self.ceiling_db.load()
+    }
+
+    pub fn set_ceiling_db(&self, db: f32) {
+        let db = if db.is_nan() { DEFAULT_CEILING_DB } else { db };
+        self.ceiling_db.store(db.clamp(-24.0, 0.0));
+    }
+
+    /// When true, the engine passes the microphone through untouched.
+    pub fn bypass(&self) -> bool {
+        self.bypass.load(Ordering::Relaxed)
+    }
+
+    pub fn set_bypass(&self, on: bool) {
+        self.bypass.store(on, Ordering::Relaxed);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::Arc;
+    use std::thread;
+
+    #[test]
+    fn atomic_f32_round_trips_exact_bits() {
+        let a = AtomicF32::default();
+        for v in [0.0, -0.0, 1.5, -123.456, f32::MIN_POSITIVE, f32::INFINITY] {
+            a.store(v);
+            assert_eq!(a.load().to_bits(), v.to_bits());
+        }
+    }
+
+    #[test]
+    fn gain_is_clamped_and_nan_safe() {
+        let p = EngineParams::new();
+        p.set_gain_db(100.0);
+        assert_eq!(p.gain_db(), 40.0);
+        p.set_gain_db(-100.0);
+        assert_eq!(p.gain_db(), -20.0);
+        p.set_gain_db(f32::NAN);
+        assert!(p.gain_db().is_finite());
+    }
+
+    #[test]
+    fn ceiling_stays_in_range() {
+        let p = EngineParams::new();
+        assert_eq!(p.ceiling_db(), DEFAULT_CEILING_DB);
+        p.set_ceiling_db(6.0);
+        assert_eq!(p.ceiling_db(), 0.0);
+        p.set_ceiling_db(f32::NAN);
+        assert_eq!(p.ceiling_db(), DEFAULT_CEILING_DB);
+    }
+
+    #[test]
+    fn reader_thread_never_sees_torn_or_older_values() {
+        // UI thread writes 0, 1, 2, ... 20000; the "audio" thread reads in a loop.
+        // Every read must be one of the written values and never go backwards.
+        const LAST: u32 = 20_000;
+        let p = Arc::new(EngineParams::new());
+        let writer = {
+            let p = Arc::clone(&p);
+            thread::spawn(move || {
+                for i in 0..=LAST {
+                    p.gain_db.store(i as f32);
+                }
+                p.set_bypass(true); // signals "done"
+            })
+        };
+        let mut last = 0.0_f32;
+        loop {
+            let done = p.bypass();
+            let v = p.gain_db.load();
+            assert_eq!(v.fract(), 0.0, "torn value {v}");
+            assert!((0.0..=LAST as f32).contains(&v), "unexpected value {v}");
+            assert!(v >= last, "went backwards: {last} -> {v}");
+            last = v;
+            if done {
+                break;
+            }
+        }
+        writer.join().expect("writer thread panicked");
+        assert_eq!(p.gain_db.load(), LAST as f32);
+    }
+}
