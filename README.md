@@ -1,5 +1,7 @@
 # mic-tuner
 
+[![CI](https://github.com/yStaruck/mic-tuner/actions/workflows/ci.yml/badge.svg)](https://github.com/yStaruck/mic-tuner/actions/workflows/ci.yml)
+
 Fundação de um **aplicativo para Windows que ajusta a entrada de áudio (microfone)** em tempo real, com baixa latência e baixo consumo.
 
 > Status: em desenvolvimento (M1). O plano completo está em [docs/PLANO-V1.md](docs/PLANO-V1.md) e a fila diária em [docs/PROXIMOS-PASSOS.md](docs/PROXIMOS-PASSOS.md).

@@ -17,20 +17,28 @@ env:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4.2.2
       - uses: dtolnay/rust-toolchain@stable
         with:
-          components: rustfmt
+          components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2.7.7
       - name: Format
-        run: cargo fmt --check
-      - name: Check
-        run: cargo check --workspace --locked
+        run: cargo fmt --all --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Test
         run: cargo test --workspace --locked
       - name: Validate presets are valid JSON
         run: |
-          for f in presets/*.json; do python3 -m json.tool "$f" > /dev/null; done
+          for f in presets/*.json; do python -m json.tool "$f" > /dev/null; done
