@@ -7,14 +7,14 @@ soundpad com atalhos globais e modificador de voz. Saída para outros apps via V
 ## Onde está tudo
 - Plano completo (marcos M0–M6, threads, latência, presets v2, CI, licenças): `docs/PLANO-V1.md`
 - Fila de tarefas diárias (uma por commit): `docs/PROXIMOS-PASSOS.md`
-- Arquitetura e DSP explicados: `docs/ARQUITETURA.md`, `docs/DSP.md`, `docs/STACK.md` (corrigir conforme a tarefa 6)
-- Código atual: workspace com `crates/core` (DSP puro: `dsp.rs` com ganho, GainSmoother, clamp, NoiseGate; `biquad.rs` com passa-altas; `meter.rs`) e `crates/cli` (`main.rs`)
+- Arquitetura e DSP explicados: `docs/ARQUITETURA.md`, `docs/DSP.md`, `docs/STACK.md`
+- Código atual: workspace com `crates/core` (DSP puro: `dsp.rs` com ganho, GainSmoother, clamp, NoiseGate; `biquad.rs` com passa-altas; `meter.rs`; `testsig.rs` com sinais de teste e Goertzel) e `crates/cli` (`main.rs`)
 - Presets de exemplo: `presets/*.json`
 
 ## Estado (10/12/2026)
-- Branch `feat/dsp-ganho-e-filtro`, **PR #1 aberto** (tarefas 1, 2 e 4 feitas + plano). 13 testes passando.
-- Próximas: **tarefa 5** (mesclar o PR #1 com *merge commit*, nunca squash) e **tarefa 6** (alinhar docs).
-- Depois: M1 (workspace `crates/core` + `crates/cli`, cpal, passthrough, medidor).
+- `main` com M0 concluído e M1 em andamento: tarefas 1–9 feitas (workspace, CI Windows + Linux, `testsig`). 18 testes passando.
+- Fluxo: uma branch e um PR por tarefa, mesclado com *merge commit* (nunca squash) depois do CI verde.
+- Próxima: **tarefa 10** (`AtomicF32` + `EngineParams`, M1.04). Veja `docs/PROXIMOS-PASSOS.md`.
 
 ## Regras
 - O dono não é desenvolvedor experiente: responder em PT-BR, curto e simples.

@@ -6,3 +6,4 @@
 pub mod biquad;
 pub mod dsp;
 pub mod meter;
+pub mod testsig;
